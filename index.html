@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Temple Run 2 — Sky Summit 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="game-canvas"></canvas>
+
+  <!-- O'yin ichidagi HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div id="powerup-btn" class="powerup-meter-wrap" title="Kuchaytirgichni faollashtirish (Space yoki 2 marta bosish)">
+          <div id="hud-power-icon" class="powerup-icon-badge">🛡️</div>
+          <div>
+            <div class="meter-bar-bg">
+              <div id="meter-fill" class="meter-bar-fill"></div>
+            </div>
+            <div id="meter-text" class="meter-hint">0% • QALQON</div>
+          </div>
+        </div>
+        <div id="active-buffs" class="active-buffs"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-card">
+          <div id="hud-score" class="score-value">0</div>
+          <div class="score-meta">
+            <span id="hud-mult" class="mult-badge">1x</span>
+            <span class="coin-count">🪙 <span id="hud-coins">0</span></span>
+            <span class="gem-count">💎 <span id="hud-gems">0</span></span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-sound" class="icon-btn" title="Ovoz">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pauza (P)">⏸️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Burilish / ogohlantirish xabarnomasi -->
+  <div id="toast-banner">BURILISH!</div>
+
+  <!-- Asosiy Menyu -->
+  <div id="menu-screen" class="screen-overlay">
+    <div class="title-emblem">
+      <div class="title-sub">SKY SUMMIT EDITION</div>
+      <h1 class="title-main">TEMPLE RUN<span class="title-num">2</span></h1>
+    </div>
+
+    <div class="wallet-bar">
+      <span style="color: var(--gold);">🪙 <span id="menu-coins">0</span></span>
+      <span style="opacity:0.3">|</span>
+      <span style="color: #34d399;">💎 <span id="menu-gems">5</span></span>
+      <span style="opacity:0.3">|</span>
+      <span style="color: #93c5fd;">🏆 <span id="menu-best">0</span></span>
+    </div>
+
+    <button id="btn-play" class="btn-primary">YUGURISH</button>
+
+    <div class="menu-secondary-row">
+      <button id="btn-open-shop" class="btn-stone">⚡ Kuchaytirgichlar</button>
+      <button id="btn-open-chars" class="btn-stone">🧭 Qahramonlar</button>
+    </div>
+
+    <div class="controls-guide">
+      <span><strong>⬅ ➡ / A D</strong> Yo'lak & Burilish</span>
+      <span><strong>⬆ / W</strong> Sakrash</span>
+      <span><strong>⬇ / S</strong> Sirpanish</span>
+      <span><strong>Space / 2x Bosish</strong> Maxsus kuch</span>
+    </div>
+  </div>
+
+  <!-- Pauza oynasi -->
+  <div id="pause-screen" class="screen-overlay hidden">
+    <div class="modal-card gameover-card">
+      <h2 class="modal-title" style="margin-bottom: 16px;">O'YIN TO'XTATILDI</h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 22px;">Ibodatxona qo'riqchisi ortingizdan quvmoqda...</p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <button id="btn-resume" class="btn-primary" style="font-size:18px; padding:14px;">DAVOM ETTIRISH</button>
+        <button id="btn-quit-menu" class="btn-stone" style="justify-content:center;">Asosiy menyuga qaytish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Do'kon oynasi -->
+  <div id="shop-screen" class="screen-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">⚡ QOBILIYATLAR DO'KONI</h2>
+        <button id="btn-close-shop" class="close-btn">✕</button>
+      </div>
+      <div id="shop-list"></div>
+    </div>
+  </div>
+
+  <!-- Qahramonlar oynasi -->
+  <div id="chars-screen" class="screen-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🧭 QAHRAMONLAR</h2>
+        <button id="btn-close-chars" class="close-btn">✕</button>
+      </div>
+      <div id="chars-list"></div>
+    </div>
+  </div>
+
+  <!-- O'yin tugadi oynasi -->
+  <div id="gameover-screen" class="screen-overlay hidden">
+    <div class="modal-card gameover-card">
+      <h2 class="modal-title" style="font-size: 28px; margin-bottom: 6px;">YUGURISH TUGADI</h2>
+      <div id="death-reason" class="death-reason">To'siqqa urildingiz!</div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Natija</div>
+          <div id="go-score" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Eng yaxshi</div>
+          <div id="go-best" class="stat-val" style="color: var(--gold);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Yig'ilgan tanga</div>
+          <div id="go-coins" class="stat-val" style="color: var(--gold);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Masofa</div>
+          <div id="go-dist" class="stat-val" style="color: #34d399;">0 m</div>
+        </div>
+      </div>
+
+      <div id="revive-panel" class="revive-box">
+        <div style="text-align:left;">
+          <div style="font-weight:800; font-size:14px; color:#a7f3d0;">💎 Qayta tirilish</div>
+          <div style="font-size:12px; color:var(--text-muted);">Hozirgi nuqtadan davom etish</div>
+        </div>
+        <button id="btn-revive" class="btn-buy" style="background:linear-gradient(180deg,#10b981,#047857); border-color:#6ee7b7;">
+          💎 <span id="revive-cost">1</span>
+        </button>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button id="btn-restart" class="btn-primary" style="font-size:17px; padding:14px 28px; flex:1;">QAYTA O'YNASH</button>
+        <button id="btn-go-menu" class="btn-stone">Menyu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
